@@ -65,6 +65,8 @@ fun ChannelScreen(nav: Nav, channelId: Int, slug: String?) {
     val clipboard = LocalClipboardManager.current
     val scope = rememberCoroutineScope()
 
+    val listState = androidx.compose.foundation.lazy.rememberLazyListState()
+
     var channel by remember { mutableStateOf<JSONObject?>(null) }
     var error by remember { mutableStateOf<String?>(null) }
     var posts by remember { mutableStateOf<List<JSONObject>>(emptyList()) }
@@ -104,6 +106,12 @@ fun ChannelScreen(nav: Nav, channelId: Int, slug: String?) {
     }
 
     LaunchedEffect(channelId, slug) { loadChannel() }
+
+    // با ارسال پیام یا ثبت محصول تازه (مدیر)، فید به آخر صفحه برمی‌گردد
+    val newestPostId = posts.firstOrNull()?.i("id")
+    LaunchedEffect(newestPostId, isOwner) {
+        if (isOwner && newestPostId != null) listState.animateScrollToItem(0)
+    }
     LaunchedEffect(ch?.i("id")) {
         val id = ch?.i("id") ?: return@LaunchedEffect
         refreshPosts(id)
@@ -138,6 +146,7 @@ fun ChannelScreen(nav: Nav, channelId: Int, slug: String?) {
                 Api.postAction(JSONObject().put("action", "add_text").put("channel_id", cid).put("content", text))
                 input = ""
                 refreshPosts(cid)
+                listState.animateScrollToItem(0)
             } catch (e: ApiException) {
                 toast(context, e.message ?: "ارسال نشد")
             } finally {
@@ -313,6 +322,7 @@ fun ChannelScreen(nav: Nav, channelId: Int, slug: String?) {
                     }
                 }
                 else -> LazyColumn(
+                    state = listState,
                     modifier = Modifier.fillMaxSize(),
                     reverseLayout = true,
                     contentPadding = PaddingValues(horizontal = 10.dp, vertical = 10.dp),
@@ -400,7 +410,7 @@ private fun DayChip(text: String) {
     }
 }
 
-/** نوار نوشتن مدیر: دکمه‌ی + بالای دکمه‌ی ارسال، گوشه‌ی راست */
+/** نوار نوشتن مدیر: پیام‌ها دقیقاً بالای همین کادر قرار می‌گیرند؛ دکمه‌ی + برای افزودن محصول داخل نوار است */
 @Composable
 private fun OwnerComposer(
     input: String,
@@ -409,64 +419,61 @@ private fun OwnerComposer(
     onSend: () -> Unit,
     onAddProduct: () -> Unit
 ) {
-    Column(
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 10.dp),
-        horizontalAlignment = Alignment.Start
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 10.dp)
+            .padding(top = 4.dp, bottom = 9.dp)
+            .heightIn(min = 58.dp)
+            .vCard(30.dp)
+            .padding(horizontal = 6.dp, vertical = 6.dp),
+        verticalAlignment = Alignment.CenterVertically
     ) {
+        val canSend = input.isNotBlank() && !sending
+        Box(
+            Modifier
+                .size(46.dp)
+                .clip(CircleShape)
+                .background(
+                    if (canSend) Brush.linearGradient(listOf(Accent, AccentDeep)) else SolidColor(SurfaceLight),
+                    CircleShape
+                )
+                .clickable(enabled = canSend, onClick = onSend),
+            contentAlignment = Alignment.Center
+        ) { VIcon(VI.Send, 24.dp, if (canSend) Color.White else Muted, 2f, mirror = false) }
+
+        Spacer(Modifier.size(8.dp))
+
+        BasicTextField(
+            value = input,
+            onValueChange = onInput,
+            cursorBrush = SolidColor(Color.White),
+            modifier = Modifier.weight(1f).heightIn(min = 35.dp, max = 140.dp),
+            textStyle = TextStyle(
+                textDirection = TextDirection.ContentOrRtl,
+                textAlign = TextAlign.Start,
+                color = Color.White,
+                fontSize = 14.sp,
+                fontFamily = YekanFontFamily
+            ),
+            decorationBox = { inner ->
+                Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.CenterStart) {
+                    if (input.isEmpty()) VText("اعلان یا پیام برای کانال…", 12, color = Muted)
+                    inner()
+                }
+            }
+        )
+
+        Spacer(Modifier.size(8.dp))
+
         Box(
             modifier = Modifier
-                .padding(start = 2.dp, top = 6.dp)
                 .size(46.dp)
                 .clip(CircleShape)
                 .background(Brush.linearGradient(listOf(Color(0xFF4FBF93), Color(0xFF2F8E6C))), CircleShape)
                 .clickable(onClick = onAddProduct),
             contentAlignment = Alignment.Center
-        ) { VIcon(VI.Plus, 26.dp, Color.White, 2.4f) }
-
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(top = 8.dp, bottom = 9.dp)
-                .heightIn(min = 58.dp)
-                .vCard(30.dp)
-                .padding(horizontal = 6.dp, vertical = 6.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            val canSend = input.isNotBlank() && !sending
-            Box(
-                Modifier
-                    .size(46.dp)
-                    .clip(CircleShape)
-                    .background(
-                        if (canSend) Brush.linearGradient(listOf(Accent, AccentDeep)) else SolidColor(SurfaceLight),
-                        CircleShape
-                    )
-                    .clickable(enabled = canSend, onClick = onSend),
-                contentAlignment = Alignment.Center
-            ) { VIcon(VI.Send, 24.dp, if (canSend) Color.White else Muted, 2f, mirror = true) }
-
-            Spacer(Modifier.size(8.dp))
-
-            BasicTextField(
-                value = input,
-                onValueChange = onInput,
-                cursorBrush = SolidColor(Color.White),
-                modifier = Modifier.weight(1f).heightIn(min = 35.dp, max = 140.dp),
-                textStyle = TextStyle(
-                    textDirection = TextDirection.ContentOrRtl,
-                    textAlign = TextAlign.Start,
-                    color = Color.White,
-                    fontSize = 14.sp,
-                    fontFamily = YekanFontFamily
-                ),
-                decorationBox = { inner ->
-                    Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.CenterStart) {
-                        if (input.isEmpty()) VText("اعلان یا پیام برای کانال…", 12, color = Muted)
-                        inner()
-                    }
-                }
-            )
-        }
+        ) { VIcon(VI.Plus, 24.dp, Color.White, 2.4f) }
     }
 }
 

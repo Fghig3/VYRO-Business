@@ -18,7 +18,7 @@ data class AttrDef(
 data class BizCategory(
     val key: String,
     val label: String,
-    val icon: String,
+    val icon: VI,
     val attrs: List<AttrDef>,
     val skuLabel: String = "کد محصول"
 )
@@ -28,7 +28,7 @@ private val conditions = listOf("نو", "آکبند", "در حد نو", "کار�
 
 val BizCategories: List<BizCategory> = listOf(
     BizCategory(
-        "fashion", "پوشاک و مد", "👗",
+        "fashion", "پوشاک و مد", VI.Shirt,
         listOf(
             AttrDef("gender", "مناسب برای", AttrType.SELECT, listOf("زنانه", "مردانه", "بچگانه", "یونیسکس")),
             AttrDef("sizes", "سایزهای موجود", AttrType.MULTI, listOf("XS", "S", "M", "L", "XL", "XXL", "3XL", "فری سایز", "۳۶", "۳۷", "۳۸", "۳۹", "۴۰", "۴۱", "۴۲", "۴۳", "۴۴", "۴۵")),
@@ -41,7 +41,7 @@ val BizCategories: List<BizCategory> = listOf(
         )
     ),
     BizCategory(
-        "digital", "موبایل و لوازم دیجیتال", "📱",
+        "digital", "موبایل و لوازم دیجیتال", VI.Mobile,
         listOf(
             AttrDef("brand", "برند", AttrType.TEXT, hint = "مثلاً سامسونگ، اپل"),
             AttrDef("model", "مدل", AttrType.TEXT),
@@ -55,36 +55,7 @@ val BizCategories: List<BizCategory> = listOf(
         )
     ),
     BizCategory(
-        "auto", "خودرو و موتورسیکلت", "🚗",
-        listOf(
-            AttrDef("vehicle_type", "نوع", AttrType.SELECT, listOf("سواری", "سنگین", "موتورسیکلت", "قطعه و لوازم")),
-            AttrDef("brand", "برند و مدل", AttrType.TEXT, hint = "مثلاً پژو ۲۰۶ تیپ ۵"),
-            AttrDef("year", "سال ساخت", AttrType.NUMBER, hint = "مثلاً ۱۴۰۲"),
-            AttrDef("mileage", "کارکرد", AttrType.NUMBER, hint = "مثلاً ۴۵۰۰۰", unit = "کیلومتر"),
-            AttrDef("color", "رنگ", AttrType.TEXT),
-            AttrDef("gearbox", "گیربکس", AttrType.SELECT, listOf("دنده‌ای", "اتومات")),
-            AttrDef("fuel", "سوخت", AttrType.SELECT, listOf("بنزین", "گازسوز", "دیزل", "هیبرید", "برقی")),
-            AttrDef("body", "وضعیت بدنه", AttrType.SELECT, listOf("بی‌رنگ", "صافکاری بدون رنگ", "رنگ‌شده", "تصادفی")),
-            AttrDef("insurance", "بیمه‌ی شخص ثالث", AttrType.TEXT, hint = "مثلاً ۶ ماه")
-        )
-    ),
-    BizCategory(
-        "realestate", "املاک", "🏠",
-        listOf(
-            AttrDef("deal", "نوع معامله", AttrType.SELECT, listOf("فروش", "رهن و اجاره", "پیش‌فروش", "مشارکت")),
-            AttrDef("property_type", "نوع ملک", AttrType.SELECT, listOf("آپارتمان", "ویلا", "زمین", "مغازه", "اداری", "سایر")),
-            AttrDef("area", "متراژ", AttrType.NUMBER, unit = "متر"),
-            AttrDef("rooms", "تعداد اتاق", AttrType.SELECT, listOf("بدون اتاق", "۱", "۲", "۳", "۴", "۵ یا بیشتر")),
-            AttrDef("year", "سال ساخت", AttrType.NUMBER, hint = "مثلاً ۱۳۹۸"),
-            AttrDef("floor", "طبقه", AttrType.TEXT, hint = "مثلاً ۳ از ۵"),
-            AttrDef("neighborhood", "محله", AttrType.TEXT),
-            AttrDef("facilities", "امکانات", AttrType.MULTI, listOf("پارکینگ", "انباری", "آسانسور", "بالکن", "سند تک‌برگ", "نوساز", "حیاط", "استخر")),
-            AttrDef("deposit", "ودیعه / رهن", AttrType.TEXT, hint = "برای رهن و اجاره")
-        ),
-        skuLabel = "کد ملک"
-    ),
-    BizCategory(
-        "food", "خوراکی و رستوران", "🍽️",
+        "food", "خوراکی و رستوران", VI.Coffee,
         listOf(
             AttrDef("food_type", "نوع", AttrType.SELECT, listOf("غذای آماده", "شیرینی و دسر", "نان و کیک", "خشکبار و آجیل", "لبنیات", "نوشیدنی", "مواد اولیه", "سایر")),
             AttrDef("weight", "وزن / حجم", AttrType.TEXT, hint = "مثلاً ۵۰۰ گرم"),
@@ -97,7 +68,7 @@ val BizCategories: List<BizCategory> = listOf(
         )
     ),
     BizCategory(
-        "home", "لوازم خانگی و دکوراسیون", "🛋️",
+        "home", "لوازم خانگی و دکوراسیون", VI.Home,
         listOf(
             AttrDef("brand", "برند", AttrType.TEXT),
             AttrDef("model", "مدل", AttrType.TEXT),
@@ -111,7 +82,7 @@ val BizCategories: List<BizCategory> = listOf(
         )
     ),
     BizCategory(
-        "beauty", "زیبایی و سلامت", "💄",
+        "beauty", "زیبایی و سلامت", VI.Heart,
         listOf(
             AttrDef("brand", "برند", AttrType.TEXT),
             AttrDef("volume", "حجم / وزن", AttrType.TEXT, hint = "مثلاً ۵۰ میلی‌لیتر"),
@@ -123,7 +94,7 @@ val BizCategories: List<BizCategory> = listOf(
         )
     ),
     BizCategory(
-        "books", "کتاب و لوازم‌التحریر", "📚",
+        "books", "کتاب و لوازم‌التحریر", VI.Book,
         listOf(
             AttrDef("author", "نویسنده", AttrType.TEXT),
             AttrDef("translator", "مترجم", AttrType.TEXT),
@@ -138,7 +109,7 @@ val BizCategories: List<BizCategory> = listOf(
         skuLabel = "کد کتاب"
     ),
     BizCategory(
-        "services", "خدمات", "🛠️",
+        "services", "خدمات", VI.Tool,
         listOf(
             AttrDef("service_type", "نوع خدمت", AttrType.TEXT, hint = "مثلاً نقاشی ساختمان"),
             AttrDef("mode", "نحوه‌ی ارائه", AttrType.MULTI, listOf("حضوری", "آنلاین", "در محل مشتری")),
@@ -152,7 +123,7 @@ val BizCategories: List<BizCategory> = listOf(
         skuLabel = "کد خدمت"
     ),
     BizCategory(
-        "handmade", "صنایع‌دستی و هنری", "🎨",
+        "handmade", "صنایع‌دستی و هنری", VI.Feather,
         listOf(
             AttrDef("material", "جنس", AttrType.TEXT),
             AttrDef("dimensions", "ابعاد", AttrType.TEXT),
@@ -164,7 +135,7 @@ val BizCategories: List<BizCategory> = listOf(
         )
     ),
     BizCategory(
-        "other", "سایر", "🏷️",
+        "other", "سایر", VI.Tag,
         listOf(
             AttrDef("brand", "برند", AttrType.TEXT),
             AttrDef("model", "مدل", AttrType.TEXT),

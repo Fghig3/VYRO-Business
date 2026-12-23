@@ -94,13 +94,6 @@ fun HomeScreen(nav: Nav, onLogout: () -> Unit) {
                 .padding(start = 16.dp, end = 12.dp, top = 12.dp, bottom = 8.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Image(
-                painter = painterResource(R.drawable.vyro_business_logo),
-                contentDescription = null,
-                modifier = Modifier.height(40.dp).aspectRatio(777f / 396f),
-                contentScale = ContentScale.Fit
-            )
-            Spacer(Modifier.width(10.dp))
             Column(Modifier.weight(1f)) {
                 VText("Vyro Business", 18, bold = true)
                 VText("سلام ${Session.displayName}", 11, color = Muted, maxLines = 1)
@@ -224,7 +217,7 @@ private fun ChannelRow(c: JSONObject, searchMode: Boolean, onClick: () -> Unit) 
             val preview = if (searchMode) {
                 "@" + c.s("slug") + " • " + categoryOf(c.s("category")).label
             } else when (c.sOrNull("last_kind")) {
-                "product" -> "🛍 " + (c.sOrNull("last_text") ?: "محصول جدید")
+                "product" -> "محصول: " + (c.sOrNull("last_text") ?: "محصول جدید")
                 "text" -> c.sOrNull("last_text") ?: ""
                 else -> categoryOf(c.s("category")).label
             }

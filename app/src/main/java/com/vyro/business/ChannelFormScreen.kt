@@ -192,7 +192,7 @@ fun ChannelFormScreen(nav: Nav, editing: JSONObject?) {
             FieldLabel("دسته‌بندی کسب‌وکار", required = true)
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 BizCategories.forEach { cat ->
-                    Chip(cat.icon + " " + cat.label, category == cat.key) { category = cat.key; error = null }
+                    Chip(cat.label, category == cat.key, cat.icon) { category = cat.key; error = null }
                 }
             }
 

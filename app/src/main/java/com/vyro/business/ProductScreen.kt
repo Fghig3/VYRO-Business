@@ -134,7 +134,7 @@ private fun ProductContent(nav: Nav, d: JSONObject, onReload: () -> Unit, onOpen
     val availability = p.s("availability")
     val price = p.lOrNull("price")
     val oldPrice = p.lOrNull("old_price")
-    val negotiable = p.b("negotiable")
+    val negotiable = false
     val discount = if (price != null && oldPrice != null && oldPrice > price) ((oldPrice - price) * 100 / oldPrice).toInt() else null
 
     Column(
@@ -183,7 +183,7 @@ private fun ProductContent(nav: Nav, d: JSONObject, onReload: () -> Unit, onOpen
 
             Column(Modifier.fillMaxWidth().vCard(20.dp).padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 if (negotiable || price == null) {
-                    VText("قیمت توافقی", 20, bold = true, color = AccentSoft)
+                    VText("قیمت ثبت نشده", 20, bold = true, color = AccentSoft)
                     VText("برای اطلاع از قیمت با فروشنده تماس بگیر.", 12, color = Muted)
                 } else {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -249,7 +249,7 @@ private fun ProductContent(nav: Nav, d: JSONObject, onReload: () -> Unit, onOpen
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     if (phone != null) VButton("تماس با فروشنده", Modifier.weight(1f), onClick = { dial(context, phone) })
                     VOutlineButton("اشتراک‌گذاری", Modifier.weight(1f)) {
-                        val priceLine = if (negotiable || price == null) "قیمت توافقی" else formatPrice(price)
+                        val priceLine = if (negotiable || price == null) "قیمت ثبت نشده" else formatPrice(price)
                         shareText(context, p.s("title") + "\n" + priceLine + "\n" + ch.s("name") + "\n" + Api.channelLink(ch.s("slug")))
                     }
                 }

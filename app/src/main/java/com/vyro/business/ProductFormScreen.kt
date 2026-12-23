@@ -70,7 +70,7 @@ fun ProductFormScreen(nav: Nav, channelId: Int, categoryKey: String, editing: JS
     var description by remember { mutableStateOf(editing?.s("description") ?: "") }
     var price by remember { mutableStateOf(editing?.lOrNull("price")?.toString() ?: "") }
     var oldPrice by remember { mutableStateOf(editing?.lOrNull("old_price")?.toString() ?: "") }
-    var negotiable by remember { mutableStateOf(editing?.b("negotiable") ?: false) }
+    val negotiable = false // «قیمت توافقی» حذف شده است
     var availability by remember { mutableStateOf(editing?.s("availability")?.ifBlank { null } ?: "available") }
     var stockQty by remember { mutableStateOf(editing?.lOrNull("stock_qty")?.toString() ?: "") }
     var sku by remember { mutableStateOf(editing?.s("sku") ?: "") }
@@ -120,7 +120,7 @@ fun ProductFormScreen(nav: Nav, channelId: Int, categoryKey: String, editing: JS
         when {
             images.isEmpty() -> { error = "حداقل یک عکس برای محصول انتخاب کن."; return }
             title.trim().length < 2 -> { error = "نام محصول را وارد کن."; return }
-            !negotiable && priceValue == null -> { error = "قیمت را وارد کن یا «قیمت توافقی» را روشن کن."; return }
+            priceValue == null || priceValue < 1 -> { error = "قیمت را وارد کن."; return }
         }
         busy = true
         error = null
@@ -163,7 +163,6 @@ fun ProductFormScreen(nav: Nav, channelId: Int, categoryKey: String, editing: JS
                     .put("description", description.trim())
                     .put("price", if (negotiable) JSONObject.NULL else (priceValue ?: JSONObject.NULL))
                     .put("old_price", if (negotiable || oldValue == null) JSONObject.NULL else oldValue)
-                    .put("negotiable", negotiable)
                     .put("availability", availability)
                     .put("stock_qty", stockQty.toLongOrNull() ?: JSONObject.NULL)
                     .put("sku", sku.trim())
@@ -188,7 +187,7 @@ fun ProductFormScreen(nav: Nav, channelId: Int, categoryKey: String, editing: JS
     }
 
     Column(Modifier.fillMaxSize()) {
-        TopBar(if (isEdit) "ویرایش محصول" else "افزودن محصول", cat.icon + " " + cat.label, onBack = { if (!busy) nav.pop() })
+        TopBar(if (isEdit) "ویرایش محصول" else "افزودن محصول", cat.label, onBack = { if (!busy) nav.pop() })
 
         Column(
             Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 8.dp),
@@ -237,8 +236,7 @@ fun ProductFormScreen(nav: Nav, channelId: Int, categoryKey: String, editing: JS
 
             // ───── قیمت ─────
             SectionTitle("قیمت")
-            SwitchRow("قیمت توافقی", negotiable, { negotiable = it; error = null }, sub = "قیمت نمایش داده نمی‌شود و مشتری باید تماس بگیرد")
-            if (!negotiable) {
+            run {
                 FieldLabel("قیمت (تومان)", required = true)
                 VField(
                     price, { price = digitsOnly(it); error = null }, "مثلاً ۱۲۵۰۰۰۰",

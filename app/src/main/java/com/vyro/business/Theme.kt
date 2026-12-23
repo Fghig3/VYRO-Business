@@ -422,7 +422,7 @@ fun SectionTitle(text: String, modifier: Modifier = Modifier) {
 }
 
 @Composable
-fun Chip(text: String, selected: Boolean, onClick: () -> Unit) {
+fun Chip(text: String, selected: Boolean, icon: VI? = null, onClick: () -> Unit) {
     Box(
         modifier = Modifier
             .clip(RoundedCornerShape(50))
@@ -431,7 +431,15 @@ fun Chip(text: String, selected: Boolean, onClick: () -> Unit) {
             .clickable(onClick = onClick)
             .padding(horizontal = 16.dp, vertical = 8.dp)
     ) {
-        VText(text, 13, bold = selected, color = if (selected) Color.White else Muted)
+        androidx.compose.foundation.layout.Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(7.dp)
+        ) {
+            if (icon != null) {
+                VIcon(icon, 17.dp, if (selected) Color.White else Muted, 1.9f)
+            }
+            VText(text, 13, bold = selected, color = if (selected) Color.White else Muted)
+        }
     }
 }
 

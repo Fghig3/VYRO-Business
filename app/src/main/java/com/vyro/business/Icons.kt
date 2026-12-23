@@ -18,7 +18,8 @@ import androidx.compose.ui.unit.dp
 
 enum class VI {
     Send, Plus, Back, More, Photo, Close, Trash, Check, Store, Chats, Share, Copy, Edit,
-    Phone, Link, Search, Users, Camera, Eye, Logout, Info, Pin, Tag, Bell
+    Phone, Link, Search, Users, Camera, Eye, Logout, Info, Pin, Tag, Bell,
+    Shirt, Mobile, Coffee, Home, Heart, Book, Tool, Feather, Package
 }
 
 // mode: 0 = فقط خط، 1 = توپر، 2 = پرشدگی ملایم + خط
@@ -110,6 +111,41 @@ private val iconSpecs: Map<VI, List<IconSpec>> = mapOf(
     VI.Bell to listOf(
         IconSpec("M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"),
         IconSpec("M13.73 21a2 2 0 0 1-3.46 0")
+    ),
+    VI.Shirt to listOf(
+        IconSpec("M20.38 3.46L16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23z")
+    ),
+    VI.Mobile to listOf(
+        IconSpec("M7 2h10a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z"),
+        IconSpec("M12 18h.01")
+    ),
+    VI.Coffee to listOf(
+        IconSpec("M18 8h1a4 4 0 0 1 0 8h-1"),
+        IconSpec("M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"),
+        IconSpec("M6 1v3"), IconSpec("M10 1v3"), IconSpec("M14 1v3")
+    ),
+    VI.Home to listOf(
+        IconSpec("M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"),
+        IconSpec("M9 22V12h6v10")
+    ),
+    VI.Heart to listOf(
+        IconSpec("M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z")
+    ),
+    VI.Book to listOf(
+        IconSpec("M4 19.5A2.5 2.5 0 0 1 6.5 17H20"),
+        IconSpec("M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z")
+    ),
+    VI.Tool to listOf(
+        IconSpec("M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z")
+    ),
+    VI.Feather to listOf(
+        IconSpec("M20.24 12.24a6 6 0 0 0-8.49-8.49L5 10.5V19h8.5z"),
+        IconSpec("M16 8L2 22"), IconSpec("M17.5 15H9")
+    ),
+    VI.Package to listOf(
+        IconSpec("M16.5 9.4l-9-5.19"),
+        IconSpec("M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"),
+        IconSpec("M3.27 6.96L12 12.01l8.73-5.05"), IconSpec("M12 22.08V12")
     )
 )
 

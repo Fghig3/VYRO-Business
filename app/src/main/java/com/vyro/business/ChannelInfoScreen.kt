@@ -121,7 +121,7 @@ fun ChannelInfoScreen(nav: Nav, channelId: Int) {
                         VText("@" + c.s("slug"), 13, color = Muted, ltr = true)
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             val cat = categoryOf(c.s("category"))
-                            Chip(cat.icon + " " + cat.label, true) {}
+                            Chip(cat.label, true, cat.icon) {}
                         }
                         c.sOrNull("description")?.let {
                             Spacer(Modifier.height(4.dp))
@@ -209,7 +209,7 @@ private fun ProductTile(p: JSONObject, modifier: Modifier, onClick: () -> Unit) 
         }
         VText(p.s("title"), 11, maxLines = 1)
         VText(
-            if (p.b("negotiable")) "توافقی" else formatPrice(p.lOrNull("price")),
+            formatPrice(p.lOrNull("price")),
             10, color = AccentSoft, maxLines = 1
         )
     }

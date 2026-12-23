@@ -92,12 +92,6 @@ fun AuthScreen(onDone: () -> Unit) {
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
         ) {
-            Image(
-                painter = painterResource(R.drawable.vyro_business_logo),
-                contentDescription = "Vyro Business",
-                modifier = Modifier.width(230.dp).aspectRatio(777f / 396f),
-                contentScale = ContentScale.Fit
-            )
             VText("Vyro Business", 24, bold = true)
             Spacer(Modifier.height(4.dp))
             VText("کانال کسب‌وکار خودت رو بساز", 13, color = Muted)
