@@ -19,7 +19,7 @@ import androidx.compose.ui.unit.dp
 enum class VI {
     Send, Plus, Back, More, Photo, Close, Trash, Check, Store, Chats, Share, Copy, Edit,
     Phone, Link, Search, Users, Camera, Eye, Logout, Info, Pin, Tag, Bell,
-    Shirt, Mobile, Coffee, Home, Heart, Book, Tool, Feather, Package
+    Shirt, Mobile, Coffee, Home, Heart, Book, Tool, Feather, Package, Refresh
 }
 
 // mode: 0 = فقط خط، 1 = توپر، 2 = پرشدگی ملایم + خط
@@ -142,6 +142,10 @@ private val iconSpecs: Map<VI, List<IconSpec>> = mapOf(
         IconSpec("M20.24 12.24a6 6 0 0 0-8.49-8.49L5 10.5V19h8.5z"),
         IconSpec("M16 8L2 22"), IconSpec("M17.5 15H9")
     ),
+    VI.Refresh to listOf(
+        IconSpec("M23 4v6h-6"),
+        IconSpec("M20.49 15a9 9 0 1 1-2.12-9.36L23 10")
+    ),
     VI.Package to listOf(
         IconSpec("M16.5 9.4l-9-5.19"),
         IconSpec("M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"),
@@ -157,6 +161,7 @@ fun VIcon(
     strokeWidth: Float = 2f,
     mirror: Boolean = false
 ) {
+    val ink = resolveInk(tint)
     val paths = remember(kind) {
         (iconSpecs[kind] ?: emptyList()).map { spec ->
             spec to PathParser().parsePathString(spec.d).toPath()
@@ -191,9 +196,9 @@ fun VIcon(
 
                 onDrawBehind {
                     scaled.forEach { (spec, path) ->
-                        if (spec.mode == 1) drawPath(path, tint)
-                        if (spec.mode == 2) drawPath(path, tint.copy(alpha = 0.22f))
-                        drawPath(path, tint, style = stroke)
+                        if (spec.mode == 1) drawPath(path, ink)
+                        if (spec.mode == 2) drawPath(path, ink.copy(alpha = 0.22f))
+                        drawPath(path, ink, style = stroke)
                     }
                 }
             }

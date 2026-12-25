@@ -1,5 +1,7 @@
 package com.vyro.business
 
+import android.content.Context
+import android.content.SharedPreferences
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.util.LruCache
@@ -62,18 +64,50 @@ import java.util.Locale
 import java.util.TimeZone
 
 // ───────────── رنگ‌ها و قلم (همان تم VYRO Chat) ─────────────
-val Background = Color(0xFF070A08)
-val SurfaceDark = Color(0xFF111914)
-val SurfaceLight = Color(0xFF19231D)
-val Muted = Color(0xFFA6B0A9)
+/** تم برنامه: پیش‌فرض تیره؛ تم روشن از منوی حساب روشن می‌شود. */
+object AppTheme {
+    var light by mutableStateOf(false)
+    private var prefs: SharedPreferences? = null
+
+    fun init(context: Context) {
+        prefs = context.getSharedPreferences("vyro_business_theme", Context.MODE_PRIVATE)
+        light = prefs?.getBoolean("light", false) ?: false
+    }
+
+    fun set(value: Boolean) {
+        light = value
+        prefs?.edit()?.putBoolean("light", value)?.apply()
+    }
+}
+
+private fun pick(dark: Long, light: Long): Color = Color(if (AppTheme.light) light else dark)
+
+val Background: Color get() = pick(0xFF070A08, 0xFFF2F5F3)
+val SurfaceDark: Color get() = pick(0xFF111914, 0xFFFFFFFF)
+val SurfaceLight: Color get() = pick(0xFF19231D, 0xFFE6EDE9)
+val Muted: Color get() = pick(0xFFA6B0A9, 0xFF5B6860)
 val Accent = Color(0xFF477B63)
 val AccentDeep = Color(0xFF244B3B)
-val AccentSoft = Color(0xFF8BC7A8)
-val Hairline = Color.White.copy(alpha = 0.075f)
-val ErrorColor = Color(0xFFFF7777)
-val OnlineGreen = Color(0xFF3DDC84)
-val WarnColor = Color(0xFFFFC857)
-val ChannelBubble = Color(0xFF17211B)
+val AccentSoft: Color get() = pick(0xFF8BC7A8, 0xFF2E7D5B)
+val Hairline: Color get() = if (AppTheme.light) Color.Black.copy(alpha = 0.09f) else Color.White.copy(alpha = 0.075f)
+val ErrorColor: Color get() = pick(0xFFFF7777, 0xFFD14343)
+val OnlineGreen: Color get() = pick(0xFF3DDC84, 0xFF1FA463)
+val WarnColor: Color get() = pick(0xFFFFC857, 0xFFC98A00)
+val ChannelBubble: Color get() = pick(0xFF17211B, 0xFFFFFFFF)
+val ScreenTop: Color get() = pick(0xFF101A13, 0xFFE3ECE7)
+val SwitchTrackOff: Color get() = pick(0xFF1B2B23, 0xFFD3DDD7)
+
+/** رنگ متن و آیکون اصلی (سفید در تم تیره، تقریباً سیاه در تم روشن) */
+val TextMain: Color get() = pick(0xFFFFFFFF, 0xFF14201A)
+
+/** برای لایه‌های نیمه‌شفاف روی سطح (در تم روشن سیاه می‌شود) */
+val InkTint: Color get() = if (AppTheme.light) Color.Black else Color.White
+
+/** سفید واقعی برای متن و آیکونِ روی دکمه‌های رنگی و روی عکس؛ با تم عوض نمی‌شود */
+val PureWhite = Color(0xFFFFFFFE)
+
+/** هر جا Color.White پیش‌فرض نوشته شده، در تم روشن به رنگ متن اصلی تبدیل می‌شود */
+fun resolveInk(c: Color): Color = if (c == Color.White) TextMain else c
 
 val YekanFontFamily = FontFamily(
     Font(R.font.yekan_newface_light, FontWeight.Normal),
@@ -102,7 +136,7 @@ fun VText(
     Text(
         text = text,
         modifier = modifier,
-        color = color,
+        color = resolveInk(color),
         fontSize = size.sp,
         textAlign = if (ltr) TextAlign.Left else align,
         style = if (ltr) TextStyle(textDirection = TextDirection.Ltr) else TextStyle.Default,
@@ -275,7 +309,7 @@ fun Avatar(name: String, avatarUrl: String?, size: Dp = 44.dp, online: Boolean =
             contentAlignment = Alignment.Center
         ) {
             val letter = name.trim().firstOrNull()?.toString() ?: "?"
-            VText(letter, (size.value * 0.42f).toInt(), bold = true)
+            VText(letter, (size.value * 0.42f).toInt(), bold = true, color = PureWhite)
             if (!avatarUrl.isNullOrBlank()) {
                 RemoteImage(avatarUrl, Modifier.size(size).clip(CircleShape), maxSide = 160)
             }
@@ -316,7 +350,7 @@ fun VButton(
         if (loading) {
             CircularProgressIndicator(color = Color.White, strokeWidth = 2.dp, modifier = Modifier.size(22.dp))
         } else {
-            VText(text, 15, bold = true, color = if (enabled) Color.White else Muted)
+            VText(text, 15, bold = true, color = if (enabled) PureWhite else Muted)
         }
     }
 }
@@ -371,7 +405,7 @@ fun VField(
                 singleLine = singleLine,
                 maxLines = maxLines,
                 textStyle = TextStyle(
-                    color = Color.White,
+                    color = TextMain,
                     fontSize = 15.sp,
                     fontFamily = YekanFontFamily,
                     textDirection = if (ltr) TextDirection.Ltr else TextDirection.Content,
@@ -438,7 +472,7 @@ fun Chip(text: String, selected: Boolean, icon: VI? = null, onClick: () -> Unit)
             if (icon != null) {
                 VIcon(icon, 17.dp, if (selected) Color.White else Muted, 1.9f)
             }
-            VText(text, 13, bold = selected, color = if (selected) Color.White else Muted)
+            VText(text, 13, bold = selected, color = if (selected) PureWhite else Muted)
         }
     }
 }

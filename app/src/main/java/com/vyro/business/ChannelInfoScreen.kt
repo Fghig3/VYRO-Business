@@ -125,7 +125,7 @@ fun ChannelInfoScreen(nav: Nav, channelId: Int) {
                         }
                         c.sOrNull("description")?.let {
                             Spacer(Modifier.height(4.dp))
-                            VText(it, 13, color = Color.White.copy(alpha = 0.85f), align = TextAlign.Center)
+                            VText(it, 13, color = TextMain.copy(alpha = 0.85f), align = TextAlign.Center)
                         }
                     }
 
@@ -184,8 +184,6 @@ fun ChannelInfoScreen(nav: Nav, channelId: Int) {
                         })
                         VOutlineButton("ویرایش کانال", Modifier.fillMaxWidth(), onClick = { nav.push(Screen.EditChannel(c)) })
                         VOutlineButton("حذف کانال", Modifier.fillMaxWidth(), danger = true, onClick = { confirmDelete = true })
-                    } else if (isMember) {
-                        VOutlineButton("ترک کانال", Modifier.fillMaxWidth(), danger = true, onClick = { confirmLeave = true })
                     }
                     Spacer(Modifier.height(20.dp))
                 }

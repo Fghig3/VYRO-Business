@@ -14,6 +14,11 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
+import androidx.compose.material3.lightColorScheme
+import androidx.compose.runtime.SideEffect
+import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.platform.LocalView
+import androidx.core.view.WindowCompat
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
@@ -38,6 +43,8 @@ sealed class Screen {
     data class ChannelInfo(val id: Int) : Screen()
     data class Product(val id: Int) : Screen()
     data class ProductForm(val channelId: Int, val category: String, val editing: JSONObject?) : Screen()
+    data class Orders(val channelId: Int = 0, val channelName: String? = null) : Screen()
+    data class OrderDetail(val code: String) : Screen()
 }
 
 class Nav(val stack: SnapshotStateList<Screen>) {
@@ -50,15 +57,25 @@ class Nav(val stack: SnapshotStateList<Screen>) {
 
 class MainActivity : ComponentActivity() {
     private var pendingSlug by mutableStateOf<String?>(null)
+    private var pendingOrder by mutableStateOf<String?>(null)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         Session.init(applicationContext)
-        pendingSlug = slugFrom(intent?.data)
+        AppTheme.init(applicationContext)
+        pendingOrder = orderFrom(intent?.data)
+        pendingSlug = if (pendingOrder == null) slugFrom(intent?.data) else null
 
         setContent {
             MaterialTheme(
-                colorScheme = darkColorScheme(
+                colorScheme = if (AppTheme.light) lightColorScheme(
+                    background = Background,
+                    surface = SurfaceDark,
+                    primary = Accent,
+                    onPrimary = Color.White,
+                    onBackground = TextMain,
+                    onSurface = TextMain
+                ) else darkColorScheme(
                     background = Background,
                     surface = SurfaceDark,
                     primary = Accent,
@@ -67,8 +84,23 @@ class MainActivity : ComponentActivity() {
                     onSurface = Color.White
                 )
             ) {
+                // رنگ نوار وضعیت و نوار دکمه‌ها با تم عوض می‌شود
+                val view = LocalView.current
+                SideEffect {
+                    val w = (view.context as ComponentActivity).window
+                    w.statusBarColor = ScreenTop.toArgb()
+                    w.navigationBarColor = Background.toArgb()
+                    val ctl = WindowCompat.getInsetsController(w, view)
+                    ctl.isAppearanceLightStatusBars = AppTheme.light
+                    ctl.isAppearanceLightNavigationBars = AppTheme.light
+                }
                 CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
-                    BusinessRoot(pendingSlug = pendingSlug, onSlugConsumed = { pendingSlug = null })
+                    BusinessRoot(
+                        pendingSlug = pendingSlug,
+                        onSlugConsumed = { pendingSlug = null },
+                        pendingOrder = pendingOrder,
+                        onOrderConsumed = { pendingOrder = null }
+                    )
                 }
             }
         }
@@ -77,7 +109,15 @@ class MainActivity : ComponentActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
-        slugFrom(intent.data)?.let { pendingSlug = it }
+        val order = orderFrom(intent.data)
+        if (order != null) pendingOrder = order else slugFrom(intent.data)?.let { pendingSlug = it }
+    }
+
+    /** vyrobiz://order/CODE → صفحه‌ی همان سفارش */
+    private fun orderFrom(uri: Uri?): String? {
+        if (uri == null || uri.scheme != "vyrobiz" || uri.host != "order") return null
+        val code = uri.pathSegments.firstOrNull()?.trim()?.uppercase() ?: return null
+        return if (Regex("^[A-Z0-9]{6,12}$").matches(code)) code else null
     }
 
     private fun slugFrom(uri: Uri?): String? {
@@ -92,7 +132,12 @@ class MainActivity : ComponentActivity() {
 }
 
 @Composable
-private fun BusinessRoot(pendingSlug: String?, onSlugConsumed: () -> Unit) {
+private fun BusinessRoot(
+    pendingSlug: String?,
+    onSlugConsumed: () -> Unit,
+    pendingOrder: String?,
+    onOrderConsumed: () -> Unit
+) {
     var loggedIn by remember { mutableStateOf(Session.isLoggedIn()) }
     val stack = remember { mutableStateListOf<Screen>(Screen.Home) }
     val nav = remember { Nav(stack) }
@@ -111,6 +156,14 @@ private fun BusinessRoot(pendingSlug: String?, onSlugConsumed: () -> Unit) {
         if (loggedIn && pendingSlug != null) {
             nav.push(Screen.Channel(0, pendingSlug))
             onSlugConsumed()
+        }
+    }
+
+    // لینک سفارش (از VYRO Chat) مستقیم جزئیات سفارش را باز می‌کند
+    LaunchedEffect(loggedIn, pendingOrder) {
+        if (loggedIn && pendingOrder != null) {
+            nav.push(Screen.OrderDetail(pendingOrder))
+            onOrderConsumed()
         }
     }
 
@@ -147,6 +200,8 @@ private fun BusinessRoot(pendingSlug: String?, onSlugConsumed: () -> Unit) {
                     categoryKey = s.category,
                     editing = s.editing
                 )
+                is Screen.Orders -> OrdersScreen(nav = nav, channelId = s.channelId, channelName = s.channelName)
+                is Screen.OrderDetail -> OrderDetailScreen(nav = nav, code = s.code)
             }
         }
     }

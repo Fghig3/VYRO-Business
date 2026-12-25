@@ -338,19 +338,19 @@ private fun ImageTile(img: FormImage, isCover: Boolean, onRemove: () -> Unit, on
                 .background(Color.Black.copy(alpha = 0.65f), CircleShape)
                 .clickable(onClick = onRemove),
             contentAlignment = Alignment.Center
-        ) { VIcon(VI.Close, 14.dp, Color.White, 2.4f) }
+        ) { VIcon(VI.Close, 14.dp, PureWhite, 2.4f) }
 
         if (isCover) {
             Box(
                 Modifier.align(Alignment.BottomCenter).padding(6.dp)
                     .background(Accent, RoundedCornerShape(10.dp)).padding(horizontal = 8.dp, vertical = 2.dp)
-            ) { VText("جلد", 10, bold = true) }
+            ) { VText("جلد", 10, bold = true, color = PureWhite) }
         } else {
             Box(
                 Modifier.align(Alignment.BottomCenter).padding(6.dp)
                     .background(Color.Black.copy(alpha = 0.65f), RoundedCornerShape(10.dp))
                     .clickable(onClick = onMakeCover).padding(horizontal = 8.dp, vertical = 2.dp)
-            ) { VText("انتخاب جلد", 10) }
+            ) { VText("انتخاب جلد", 10, color = PureWhite) }
         }
     }
 }

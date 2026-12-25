@@ -218,7 +218,7 @@ fun ChannelFormScreen(nav: Nav, editing: JSONObject?) {
                     VText(st.second, 12, color = if (st.first) OnlineGreen else ErrorColor, modifier = Modifier.padding(horizontal = 4.dp))
                 }
                 if (slug.isNotEmpty()) {
-                    VText(Api.channelLink(slug), 11, color = Muted, ltr = true, modifier = Modifier.padding(horizontal = 4.dp))
+                    VText("مشتری‌ها در VYRO Chat با نوشتن ${Api.channelLink(slug)} کانال را پیدا و عضو می‌شوند.", 11, color = Muted, modifier = Modifier.padding(horizontal = 4.dp))
                 }
             }
 

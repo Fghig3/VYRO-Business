@@ -42,7 +42,7 @@ fun TopBar(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .background(Brush.verticalGradient(listOf(Color(0xFF101A13), Background)))
+            .background(Brush.verticalGradient(listOf(ScreenTop, Background)))
             .padding(start = 12.dp, end = 12.dp, top = 12.dp, bottom = 8.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -154,7 +154,7 @@ fun SwitchRow(label: String, checked: Boolean, onChange: (Boolean) -> Unit, sub:
                 checkedThumbColor = Color.White,
                 checkedTrackColor = Accent,
                 uncheckedThumbColor = Muted,
-                uncheckedTrackColor = Color(0xFF1B2B23),
+                uncheckedTrackColor = SwitchTrackOff,
                 uncheckedBorderColor = Color.Transparent
             )
         )

@@ -97,9 +97,9 @@ fun ProductScreen(nav: Nav, productId: Int) {
                     .background(Color.Black.copy(alpha = 0.6f), CircleShape)
                     .clickable { fullscreenAt = null },
                 contentAlignment = Alignment.Center
-            ) { VIcon(VI.Close, 22.dp, Color.White) }
+            ) { VIcon(VI.Close, 22.dp, PureWhite) }
             VText(
-                "${(pager.currentPage + 1).fa()} از ${images.size.fa()}", 12,
+                "${(pager.currentPage + 1).fa()} از ${images.size.fa()}", 12, color = PureWhite,
                 modifier = Modifier.align(Alignment.BottomCenter).padding(24.dp)
             )
         }
@@ -164,7 +164,7 @@ private fun ProductContent(nav: Nav, d: JSONObject, onReload: () -> Unit, onOpen
                     images.indices.forEach { i ->
                         Box(
                             Modifier.size(if (i == pager.currentPage) 8.dp else 6.dp)
-                                .background(if (i == pager.currentPage) Color.White else Color.White.copy(alpha = 0.45f), CircleShape)
+                                .background(if (i == pager.currentPage) PureWhite else PureWhite.copy(alpha = 0.45f), CircleShape)
                         )
                     }
                 }
@@ -189,7 +189,7 @@ private fun ProductContent(nav: Nav, d: JSONObject, onReload: () -> Unit, onOpen
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         VText(formatPrice(price), 22, bold = true, color = AccentSoft)
                         if (discount != null) {
-                            Box(Modifier.background(Color(0xFF2A1A1A), RoundedCornerShape(10.dp)).padding(horizontal = 8.dp, vertical = 2.dp)) {
+                            Box(Modifier.background(ErrorColor.copy(alpha = 0.14f), RoundedCornerShape(10.dp)).padding(horizontal = 8.dp, vertical = 2.dp)) {
                                 VText("${discount.fa()}٪", 12, bold = true, color = ErrorColor)
                             }
                         }

@@ -82,7 +82,7 @@ fun AuthScreen(onDone: () -> Unit) {
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(Brush.verticalGradient(listOf(Color(0xFF101A13), Background)))
+            .background(Brush.verticalGradient(listOf(ScreenTop, Background)))
     ) {
         Column(
             modifier = Modifier
@@ -167,6 +167,6 @@ private fun ModeTab(text: String, selected: Boolean, modifier: Modifier, onClick
             .clickable(onClick = onClick),
         contentAlignment = Alignment.Center
     ) {
-        VText(text, 13, bold = selected, color = if (selected) Color.White else Muted)
+        VText(text, 13, bold = selected, color = if (selected) PureWhite else Muted)
     }
 }

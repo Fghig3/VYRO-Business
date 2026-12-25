@@ -23,23 +23,12 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
 
-            <!-- لینک کانال: vyrobiz://channel/SLUG -->
+            <!-- لینک سفارش از داخل VYRO Chat: vyrobiz://order/CODE -->
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
-                <data android:scheme="vyrobiz" android:host="channel" />
-            </intent-filter>
-
-            <!-- لینک کانال به‌صورت وب: https://.../vyro-api/biz_open.php?u=SLUG -->
-            <intent-filter>
-                <action android:name="android.intent.action.VIEW" />
-                <category android:name="android.intent.category.DEFAULT" />
-                <category android:name="android.intent.category.BROWSABLE" />
-                <data
-                    android:scheme="https"
-                    android:host="5.144.133.108"
-                    android:pathPrefix="/vyro-api/biz_open.php" />
+                <data android:scheme="vyrobiz" android:host="order" />
             </intent-filter>
         </activity>
 

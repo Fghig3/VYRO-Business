@@ -96,7 +96,7 @@ object Api {
     }
 
     /** لینک عمومی اشتراک‌گذاری کانال */
-    fun channelLink(slug: String): String = BASE_URL + "biz_open.php?u=" + slug
+    fun channelLink(slug: String): String = "@" + slug
 
     private fun enc(v: String): String = URLEncoder.encode(v, "UTF-8")
 
@@ -237,6 +237,67 @@ object Api {
         get("biz_products.php" + query("action" to "list", "channel_id" to channelId))
 
     suspend fun productAction(body: JSONObject) = post("biz_products.php", body)
+
+    // ───── سفارش‌ها (v4) ─────
+    /** لینک هر سفارش؛ داخل VYRO Chat برای خریدار و فروشنده باز می‌شود */
+    fun orderLink(code: String): String = "vyro://order/$code"
+
+    suspend fun sellerOrders(channelId: Int = 0, status: String = "", offset: Int = 0, limit: Int = 30) =
+        get(
+            "biz_orders.php" + query(
+                "action" to "seller",
+                "channel_id" to (if (channelId > 0) channelId else null),
+                "status" to status,
+                "offset" to (if (offset > 0) offset else null),
+                "limit" to limit
+            )
+        )
+
+    suspend fun order(code: String) = get("biz_orders.php" + query("action" to "get", "code" to code))
+
+    suspend fun setOrderStatus(code: String, status: String) =
+        post("biz_orders.php", JSONObject().put("action", "status").put("code", code).put("status", status))
+
+    suspend fun setSellerNote(code: String, note: String) =
+        post("biz_orders.php", JSONObject().put("action", "seller_note").put("code", code).put("note", note))
+
+    /**
+     * پیام خودکار به مشتری داخل VYRO Chat (همان حساب و همان سرور).
+     * endpointهای گفتگو همیشه success برنمی‌گردانند؛ برای همین سخت‌گیری نمی‌کنیم.
+     */
+    suspend fun messageUser(userId: Int, text: String) = withContext(Dispatchers.IO) {
+        val chat = lenientPost("create_chat.php", JSONObject().put("type", "private").put("target_user_id", userId))
+        val chatId = chat.optInt("chat_id", chat.optJSONObject("data")?.optInt("chat_id") ?: 0)
+        if (chatId <= 0) throw ApiException("گفتگو با مشتری ساخته نشد.")
+        lenientPost("send_message.php", JSONObject().put("chat_id", chatId).put("content", text))
+        chatId
+    }
+
+    private fun lenientPost(path: String, body: JSONObject): JSONObject = guarded {
+        val connection = URL(BASE_URL + path).openConnection() as HttpURLConnection
+        try {
+            connection.requestMethod = "POST"
+            connection.connectTimeout = 15000
+            connection.readTimeout = 25000
+            connection.setRequestProperty("Accept", "application/json")
+            Session.token?.let { connection.setRequestProperty("Authorization", "Bearer $it") }
+            connection.doOutput = true
+            connection.setRequestProperty("Content-Type", "application/json; charset=UTF-8")
+            connection.outputStream.use { it.write(body.toString().toByteArray(Charsets.UTF_8)) }
+            val (code, json) = readBody(connection)
+            if (code == 401) {
+                mainHandler.post { onUnauthorized?.invoke() }
+                throw ApiException("نشست منقضی شده؛ دوباره وارد شو.", 401)
+            }
+            if (json == null) throw ApiException("پاسخ سرور نامعتبر بود (کد $code).", code)
+            if (code !in 200..299 || !json.optBoolean("success", true)) {
+                throw ApiException(json.s("message").ifBlank { "خطای ناشناخته (کد $code)." }, code)
+            }
+            json
+        } finally {
+            connection.disconnect()
+        }
+    }
 
     // ───── آپلود تصویر ─────
     suspend fun uploadImage(bytes: ByteArray): String = withContext(Dispatchers.IO) {

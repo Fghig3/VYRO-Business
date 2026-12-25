@@ -242,7 +242,7 @@ fun ChannelScreen(nav: Nav, channelId: Int, slug: String?) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .background(Brush.verticalGradient(listOf(Color(0xFF101A13), Color(0xFF0C130F))))
+                .background(Brush.verticalGradient(listOf(ScreenTop, Background)))
                 .padding(start = 10.dp, end = 6.dp, top = 10.dp, bottom = 10.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
@@ -290,15 +290,14 @@ fun ChannelScreen(nav: Nav, channelId: Int, slug: String?) {
                     )
                     if (isOwner) {
                         DropdownMenuItem(
+                            text = { VText("سفارش‌های این کانال", 14) },
+                            leadingIcon = { VIcon(VI.Package, 20.dp, AccentSoft) },
+                            onClick = { menu = false; ch?.let { nav.push(Screen.Orders(cid, it.s("name"))) } }
+                        )
+                        DropdownMenuItem(
                             text = { VText("ویرایش کانال", 14) },
                             leadingIcon = { VIcon(VI.Edit, 20.dp, AccentSoft) },
                             onClick = { menu = false; ch?.let { nav.push(Screen.EditChannel(it)) } }
-                        )
-                    } else if (isMember) {
-                        DropdownMenuItem(
-                            text = { VText("ترک کانال", 14, color = ErrorColor) },
-                            leadingIcon = { VIcon(VI.Logout, 20.dp, ErrorColor) },
-                            onClick = { menu = false; confirmLeave = true }
                         )
                     }
                 }
@@ -388,13 +387,9 @@ fun ChannelScreen(nav: Nav, channelId: Int, slug: String?) {
                     onSend = { sendText() },
                     onAddProduct = { nav.push(Screen.ProductForm(cid, ch.s("category"), null)) }
                 )
-            } else if (!isMember) {
-                Box(Modifier.fillMaxWidth().padding(12.dp)) {
-                    VButton("عضو شدن در کانال", Modifier.fillMaxWidth(), onClick = { join() })
-                }
             } else {
                 Box(Modifier.fillMaxWidth().padding(vertical = 14.dp), contentAlignment = Alignment.Center) {
-                    VText("فقط مدیر کانال می‌تواند پست بگذارد", 12, color = Muted)
+                    VText("این بخش فقط برای مدیر کانال است؛ عضویت از داخل VYRO Chat انجام می‌شود", 12, color = Muted)
                 }
             }
         }
@@ -404,8 +399,8 @@ fun ChannelScreen(nav: Nav, channelId: Int, slug: String?) {
 @Composable
 private fun DayChip(text: String) {
     Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-        Box(Modifier.background(Color.White.copy(alpha = 0.07f), RoundedCornerShape(14.dp)).padding(horizontal = 12.dp, vertical = 4.dp)) {
-            VText(text, 11, color = Color.White.copy(alpha = 0.85f))
+        Box(Modifier.background(InkTint.copy(alpha = 0.07f), RoundedCornerShape(14.dp)).padding(horizontal = 12.dp, vertical = 4.dp)) {
+            VText(text, 11, color = TextMain.copy(alpha = 0.85f))
         }
     }
 }
@@ -440,19 +435,19 @@ private fun OwnerComposer(
                 )
                 .clickable(enabled = canSend, onClick = onSend),
             contentAlignment = Alignment.Center
-        ) { VIcon(VI.Send, 24.dp, if (canSend) Color.White else Muted, 2f, mirror = false) }
+        ) { VIcon(VI.Send, 24.dp, if (canSend) PureWhite else Muted, 2f, mirror = false) }
 
         Spacer(Modifier.size(8.dp))
 
         BasicTextField(
             value = input,
             onValueChange = onInput,
-            cursorBrush = SolidColor(Color.White),
+            cursorBrush = SolidColor(TextMain),
             modifier = Modifier.weight(1f).heightIn(min = 35.dp, max = 140.dp),
             textStyle = TextStyle(
                 textDirection = TextDirection.ContentOrRtl,
                 textAlign = TextAlign.Start,
-                color = Color.White,
+                color = TextMain,
                 fontSize = 14.sp,
                 fontFamily = YekanFontFamily
             ),
@@ -473,7 +468,7 @@ private fun OwnerComposer(
                 .background(Brush.linearGradient(listOf(Color(0xFF4FBF93), Color(0xFF2F8E6C))), CircleShape)
                 .clickable(onClick = onAddProduct),
             contentAlignment = Alignment.Center
-        ) { VIcon(VI.Plus, 24.dp, Color.White, 2.4f) }
+        ) { VIcon(VI.Plus, 24.dp, PureWhite, 2.4f) }
     }
 }
 
@@ -582,15 +577,15 @@ private fun ProductImageBlock(post: JSONObject, onClick: () -> Unit, onLongClick
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(4.dp)
             ) {
-                VIcon(VI.Photo, 13.dp, Color.White, 2f)
-                VText(post.i("images_count").fa(), 11, bold = true)
+                VIcon(VI.Photo, 13.dp, PureWhite, 2f)
+                VText(post.i("images_count").fa(), 11, bold = true, color = PureWhite)
             }
         }
         Box(
             Modifier.align(Alignment.BottomEnd).padding(8.dp)
                 .background(Color.Black.copy(alpha = 0.55f), RoundedCornerShape(10.dp))
                 .padding(horizontal = 8.dp, vertical = 3.dp)
-        ) { VText(clockText(post.s("created_at")), 10) }
+        ) { VText(clockText(post.s("created_at")), 10, color = PureWhite) }
     }
 }
 
@@ -617,7 +612,7 @@ private fun CaptionBox(saved: String, editable: Boolean, key: Int, onSave: suspe
             textStyle = TextStyle(
                 textDirection = TextDirection.ContentOrRtl,
                 textAlign = TextAlign.Start,
-                color = Color.White,
+                color = TextMain,
                 fontSize = 14.sp,
                 fontFamily = YekanFontFamily
             ),
